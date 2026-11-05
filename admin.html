@@ -384,18 +384,44 @@
   }
 
   /* ---- bookings ---- */
-  function renderBookings(){var reqs=[];try{reqs=JSON.parse(localStorage.getItem('oasis_bookings')||'[]');}catch(e){}
-    if(!reqs.length){document.getElementById('bookTable').innerHTML='<p style="color:var(--muted)">No requests yet on this device. Set a booking email endpoint under Update to receive them by email instead.</p>';return;}
+  var BOOKINGS=[];
+  function mergeBookings(remote,local){
+    var all=(Array.isArray(remote)?remote:[]).slice();
+    var seen={};all.forEach(function(r){seen[(r.at||'')+'|'+(r.email||'')]=1;});
+    (Array.isArray(local)?local:[]).forEach(function(r){var k=(r.at||'')+'|'+(r.email||'');if(!seen[k]){seen[k]=1;all.push(r);}});
+    all.sort(function(a,b){return String(a.at||'').localeCompare(String(b.at||''));});
+    return all;
+  }
+  function paintBookings(reqs){
+    BOOKINGS=reqs||[];
+    if(!BOOKINGS.length){document.getElementById('bookTable').innerHTML='<p style="color:var(--muted)">No booking requests yet.</p>';return;}
     document.getElementById('bookTable').innerHTML='<table><thead><tr><th>When</th><th>Name</th><th>Contact</th><th>Pay</th><th>Notes</th></tr></thead><tbody>'+
-      reqs.slice().reverse().map(function(r){return '<tr><td>'+new Date(r.at).toLocaleString()+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.email||'')+'<br>'+esc(r.phone||'')+'</td><td>'+esc(r.payMethod||'')+(r.insurer?('<br>'+esc(r.insurer)):'')+'</td><td>'+esc(r.concern||'')+(r.preferred?('<br><i>'+esc(r.preferred)+'</i>'):'')+'</td></tr>';}).join('')+
+      BOOKINGS.slice().reverse().map(function(r){return '<tr><td>'+new Date(r.at).toLocaleString()+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.email||'')+'<br>'+esc(r.phone||'')+'</td><td>'+esc(r.payMethod||'')+(r.insurer?('<br>'+esc(r.insurer)):'')+'</td><td>'+esc(r.concern||'')+(r.preferred?('<br><i>'+esc(r.preferred)+'</i>'):'')+'</td></tr>';}).join('')+
       '</tbody></table><div style="margin-top:14px"><button class="btn ghost sm" onclick="exportBookings()">Export CSV</button> <button class="btn ghost sm" onclick="clearBookings()">Clear</button></div>';
   }
-  function exportBookings(){var reqs=[];try{reqs=JSON.parse(localStorage.getItem('oasis_bookings')||'[]');}catch(e){}
+  function renderBookings(){var local=[];try{local=JSON.parse(localStorage.getItem('oasis_bookings')||'[]');}catch(e){}
+    document.getElementById('bookTable').innerHTML='<p style="color:var(--muted)">Loading…</p>';
+    if(window.OasisSync&&OasisSync.getBookings){
+      OasisSync.getBookings().then(function(remote){
+        var merged=mergeBookings(remote,local);
+        paintBookings(merged);
+        /* Backfill: if this device holds older bookings not yet in the shared
+           store (e.g. requests taken before the sync fix), push them up so they
+           become part of the permanent cross-device record. */
+        var remoteLen=Array.isArray(remote)?remote.length:0;
+        if(merged.length>remoteLen && OasisSync.setBookings){ OasisSync.setBookings(merged); }
+      }).catch(function(){paintBookings(local);});
+    } else { paintBookings(local); }
+  }
+  function exportBookings(){var reqs=BOOKINGS;
     var rows=[['When','Name','Email','Phone','Pay','Insurer','MemberID','Concern','Preferred']].concat(reqs.map(function(r){return [r.at,r.name,r.email,r.phone,r.payMethod,r.insurer||'',r.memberId||'',(r.concern||'').replace(/\n/g,' '),r.preferred||''];}));
     var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c||'').replace(/"/g,'""')+'"';}).join(',');}).join('\n');
     var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='oasis-bookings.csv';a.click();
   }
-  function clearBookings(){if(confirm('Clear all stored booking requests?')){localStorage.removeItem('oasis_bookings');renderBookings();}}
+  function clearBookings(){if(confirm('Clear all booking requests on every device? This cannot be undone.')){
+    try{localStorage.removeItem('oasis_bookings');}catch(e){}
+    if(window.OasisSync&&OasisSync.setBookings){OasisSync.setBookings([]).then(function(){renderBookings();});}else{renderBookings();}
+  }}
 
   /* ---- util ---- */
   function siteUrl(){return 'https://oasisbhcare.com';}

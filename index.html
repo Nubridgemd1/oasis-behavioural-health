@@ -713,11 +713,14 @@
       }
       f.reset();setPay('card');
     };
-    // Send to booking endpoint if configured (FormSubmit/Web3Forms); otherwise store locally.
+    // Record the booking everywhere: Supabase (shared — shows in admin on every
+    // device) + localStorage fallback. Then email it if an endpoint is set.
+    var rec=Object.assign({at:new Date().toISOString()},data);
+    try{var reqs=JSON.parse(localStorage.getItem('oasis_bookings')||'[]');reqs.push(rec);localStorage.setItem('oasis_bookings',JSON.stringify(reqs));}catch(e){}
+    if(window.OasisSync&&OasisSync.addBooking){OasisSync.addBooking(rec);}
     if(CFG.bookingEndpoint){
-      fetch(CFG.bookingEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)}).then(done).catch(done);
+      fetch(CFG.bookingEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(rec)}).then(done).catch(done);
     } else {
-      try{var reqs=JSON.parse(localStorage.getItem('oasis_bookings')||'[]');reqs.push(Object.assign({at:new Date().toISOString()},data));localStorage.setItem('oasis_bookings',JSON.stringify(reqs));}catch(e){}
       done();
     }
     return false;

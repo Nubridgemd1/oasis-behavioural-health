@@ -48,6 +48,16 @@
     }).catch(function(){ return null; });
   }
 
+  /* Append a booking request to the shared 'bookings' list (visible on every
+     device in admin). Read-append-write; low volume makes races a non-issue. */
+  function addBooking(obj){
+    return get('bookings').then(function(arr){
+      arr = Array.isArray(arr) ? arr : [];
+      arr.push(obj);
+      return set('bookings', arr).then(function(ok){ return ok; });
+    });
+  }
+
   window.OasisSync = {
     url: SB_URL,
     get: get,
@@ -57,6 +67,9 @@
     getImages: function(){ return get('images'); },
     setImages: function(v){ return set('images', v); },
     uploadPhoto: uploadPhoto,
+    addBooking: addBooking,
+    getBookings: function(){ return get('bookings'); },
+    setBookings: function(v){ return set('bookings', v); },
     applyContactIds: applyContactIds
   };
 })();
