@@ -128,8 +128,8 @@
         <div class="sub">Paste your Stripe or Square <b>Payment Link</b> to take card payments at booking, and a form endpoint to receive booking emails.</div>
         <div class="field"><label>Card payment link (Stripe / Square)</label><input id="f_paymentLink" placeholder="https://buy.stripe.com/...  or  https://square.link/...">
           <div class="hint">When set, &ldquo;Book &amp; Pay&rdquo; sends clients straight to this secure checkout.</div></div>
-        <div class="field"><label>Booking form endpoint (optional)</label><input id="f_bookingEndpoint" placeholder="https://formsubmit.co/ajax/your@email  or  Web3Forms URL">
-          <div class="hint">Receives each booking/insurance request by email. Leave blank to collect under the Bookings tab.</div></div>
+        <div class="field"><label>Booking email delivery (optional)</label><input id="f_bookingEndpoint" placeholder="Paste your Web3Forms access key (recommended)">
+          <div class="hint"><b>Recommended:</b> get a free key at web3forms.com for info@oasisbhcare.com and paste it here — bookings then email you with no activation step. (You may also paste a full FormSubmit URL instead.) Leave blank to collect under the Bookings tab only.</div></div>
       </div>
       <button class="btn gold" onclick="saveCfg()">Save changes</button>
       <button class="btn ghost" onclick="resetCfg()">Reset to defaults</button>

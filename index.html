@@ -718,11 +718,16 @@
     var rec=Object.assign({at:new Date().toISOString()},data);
     try{var reqs=JSON.parse(localStorage.getItem('oasis_bookings')||'[]');reqs.push(rec);localStorage.setItem('oasis_bookings',JSON.stringify(reqs));}catch(e){}
     if(window.OasisSync&&OasisSync.addBooking){OasisSync.addBooking(rec);}
-    if(CFG.bookingEndpoint){
-      fetch(CFG.bookingEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(rec)}).then(done).catch(done);
-    } else {
-      done();
-    }
+    // Email delivery. The endpoint field accepts EITHER a full URL (e.g. a
+    // FormSubmit endpoint) or a Web3Forms access key (anything not a URL) —
+    // Web3Forms is the reliable default and needs no activation click.
+    var ep=(CFG.bookingEndpoint||'').trim(), url, body;
+    if(ep){
+      if(/^https?:\/\//i.test(ep)){ url=ep; body=rec; }
+      else { url='https://api.web3forms.com/submit';
+        body=Object.assign({access_key:ep,subject:'New Oasis Booking Request',from_name:'Oasis Website'},rec); }
+      fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}).then(done).catch(done);
+    } else { done(); }
     return false;
   }
 
