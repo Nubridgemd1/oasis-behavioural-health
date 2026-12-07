@@ -436,7 +436,14 @@
     <div class="pay-grid" style="text-align:left">
       <div class="panel">
         <h3>Insurance &amp; Benefits</h3>
-        <p style="color:#d9e3dd;font-size:15px;margin-bottom:14px">Tell us your insurance provider when you book and we&rsquo;ll verify your benefits before your first visit — no charge to check.</p>
+        <p style="color:#d9e3dd;font-size:15px;margin-bottom:16px">We&rsquo;re in-network with a growing list of major plans. Tell us your provider when you book and we&rsquo;ll verify your benefits before your first visit — no charge to check.</p>
+        <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 9px">Accepted &middot; In-Network</div>
+        <div class="ins-list">
+          <span>Aetna</span>
+          <span>Cigna / Evernorth</span>
+          <span>Optum &middot; UnitedHealthcare (UHC)</span>
+        </div>
+        <p style="color:#cdd9d1;font-size:13.5px;margin-top:15px">Also being added — credentialing in progress: Blue Cross Blue Shield of Texas (BCBS&nbsp;TX), Humana, Molina &amp; Behavioral Health Systems.</p>
       </div>
       <div class="panel">
         <h3>Private Pay &amp; Cards</h3>
@@ -496,7 +503,7 @@
           <button type="button" id="segIns" onclick="setPay('insurance')">🏥 Insurance</button>
         </div>
         <div id="insBlock" style="display:none">
-          <div class="field"><label>Insurance provider</label><input name="insurer" id="insSelect" placeholder="Your insurance provider"></div>
+          <div class="field"><label>Insurance provider</label><input name="insurer" id="insSelect" list="insOptions" placeholder="Start typing — e.g. Aetna"><datalist id="insOptions"><option value="Aetna"></option><option value="Cigna / Evernorth"></option><option value="Optum · UnitedHealthcare (UHC)"></option><option value="Blue Cross Blue Shield of Texas"></option><option value="Humana"></option><option value="Molina"></option><option value="Behavioral Health Systems"></option><option value="Other"></option></datalist></div>
           <div class="field"><label>Member ID</label><input name="memberId" placeholder="Member / subscriber ID"></div>
           <p class="note">We'll verify your benefits before your first visit — no charge to check.</p>
         </div>
