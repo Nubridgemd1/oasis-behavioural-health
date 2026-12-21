@@ -397,16 +397,11 @@
   <div class="hero-photo" aria-hidden="true"></div>
   <div class="hero-overlay" aria-hidden="true"></div>
   <div class="wrap"><div class="hero-content">
-    <span class="eyebrow">A Calm Place to Heal &middot; Online Psychiatry in Texas</span>
-    <h1>Compassionate Care.<br>Renewed Balance.<br>A Healthier You.</h1>
-    <p class="lede" id="heroBio">Evidence-based online psychiatry and medication management in a warm, judgment-free space — for anxiety, depression, ADHD, trauma and mood disorders. Serving Texas, with telehealth in WA, NY &amp; NM.</p>
+    <h1>Online Psychiatry in<br>Texas, Washington, New York and New Mexico</h1>
     <div class="hero-cta">
       <a href="#" class="btn gold" onclick="openBook();return false">Book an Appointment</a>
       <a href="#" class="btn ghost light" id="callBtn" onclick="callNow();return false">Call (346) 253-3485</a>
     </div>
-    <a class="pt-badge" id="ptBadge" href="https://www.psychologytoday.com/profile/1760882" target="_blank" rel="noopener">
-      ✦ Verified on <b>Psychology Today</b> — view full profile ↗
-    </a>
   </div></div>
   <div class="stats-band"><div class="wrap stats-in">
     <div class="stat"><span class="si">🩺</span><div><b>100%</b><em>Telehealth Services</em></div></div>
@@ -662,7 +657,7 @@
     var _f=document.getElementById('fName');if(_f)_f.textContent=CFG.providerName;
     var _c=document.getElementById('capName');if(_c)_c.textContent=CFG.shortName;
     var _a=document.getElementById('aboutBio');if(_a)_a.textContent=CFG.bio;
-    document.getElementById('ptBadge').href=CFG.ptLink;
+    var _pt=document.getElementById('ptBadge');if(_pt)_pt.href=CFG.ptLink;
     document.getElementById('footEmail').textContent='✉ '+CFG.email;
     document.getElementById('footEmail').href='mailto:'+CFG.email;
     document.getElementById('callBtn').textContent='Call '+CFG.phone;
