@@ -31,6 +31,14 @@
   .nav-links a{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#223a2c;font-weight:800}
   .nav-links a:hover{color:var(--sage)}
   .nav-toggle{display:none;background:none;border:none;font-size:26px;color:var(--green);cursor:pointer}
+  .nav-item{position:relative;display:flex;align-items:center}
+  .dd-top{display:inline-flex;align-items:center;gap:5px}
+  .caret{font-size:10px;transition:transform .2s}.nav-item:hover .caret{transform:rotate(180deg)}
+  .dd-menu{position:absolute;top:calc(100% + 10px);left:0;min-width:244px;background:#fff;border:1px solid #e7e0d6;border-radius:12px;box-shadow:0 16px 40px rgba(44,76,59,.16);padding:8px;display:none;z-index:70}
+  .dd-menu:before{content:"";position:absolute;top:-16px;left:0;right:0;height:16px}
+  .nav-item:hover .dd-menu,.nav-item.open .dd-menu{display:block}
+  .dd-menu a{display:block!important;padding:12px 14px!important;border-radius:9px;font-size:14px!important;text-transform:none!important;letter-spacing:.01em!important;color:#2c4c3b!important;font-weight:700!important}
+  .dd-menu a:hover{background:#eef3ee;color:#22402f!important}
   /* HEADER band */
   .ahead{background:linear-gradient(160deg,#2c4c3b,#22402f);color:#fff;text-align:center;padding:66px 0 60px}
   .ahead .eyebrow{color:#dcc9a0}
@@ -60,6 +68,10 @@
     .nav-links{position:fixed;inset:120px 0 auto 0;background:var(--cream);flex-direction:column;gap:0;border-bottom:1px solid var(--line);display:none}
     .nav-links.open{display:flex}.nav-links a{width:100%;padding:16px 24px;border-top:1px solid var(--line)}
     .nav-links .btn{margin:14px 24px}.nav-toggle{display:block}
+    .nav-item{display:block;width:100%}
+    .dd-menu{position:static;display:block;min-width:0;border:0;box-shadow:none;border-radius:0;padding:0}
+    .dd-menu a{padding:14px 24px 14px 40px!important;border-top:1px solid var(--line);border-radius:0}
+    .caret{display:none}
     footer .fgrid{grid-template-columns:1fr}
   }
   @media(max-width:560px){.brandlogo{height:88px}.nav-in{height:104px}.nav-links{inset:104px 0 auto 0}section{padding:54px 0}}
@@ -74,7 +86,10 @@
     <nav class="nav-links" id="navLinks">
       <a href="index.html">Home</a>
       <a href="about.html">About</a>
-      <a href="psychiatric-evaluations.html">Services</a>
+      <div class="nav-item">
+        <a href="psychiatric-evaluations.html" class="dd-top">Services <span class="caret">&#9662;</span></a>
+        <div class="dd-menu"><a href="psychiatric-evaluations.html">Psychiatric Evaluations</a><a href="follow-up-appointments.html">Follow-Up Appointments</a></div>
+      </div>
       <a href="index.html#insurance">Insurance</a>
       <a href="journal.html">Journal</a>
       <a href="index.html#contact">Contact</a>
@@ -139,6 +154,7 @@
       <h4>Explore</h4>
       <a href="index.html">Home</a><br>
       <a href="psychiatric-evaluations.html">Psychiatric Evaluations</a><br>
+      <a href="follow-up-appointments.html">Follow-Up Appointments</a><br>
       <a href="journal.html">The Oasis Journal</a><br>
       <a href="index.html#insurance">Insurance &amp; Payment</a>
     </div>
