@@ -273,6 +273,8 @@
   .hero:after{display:none!important}
   @keyframes heroKen{0%{transform:scale(1.08) translate(1.8%,1.1%)}100%{transform:scale(1.22) translate(-2.8%,-1.8%)}}
   @keyframes heroKenM{0%{transform:scale(1.03)}100%{transform:scale(1.09)}}
+  @keyframes heroFlowM{0%{transform:scale(1.0)}100%{transform:scale(1.07)}}
+  @keyframes heroBandM{0%{background-position:center 16%}100%{background-position:center 28%}}
   .hero-photo{position:absolute;inset:0;background:url('https://images.pexels.com/photos/7579831/pexels-photo-7579831.jpeg?auto=compress&cs=tinysrgb&w=1600&h=1040&fit=crop') 50% 34%/cover no-repeat;transform:scale(1.08);animation:heroKen 14s ease-in-out infinite alternate;will-change:transform}
   @media(prefers-reduced-motion:reduce){.hero-photo{animation:none;transform:scale(1.04)}}
   /* dark at top (eyebrow) and bottom (headline), clear in the middle where her face sits */
@@ -296,11 +298,12 @@
   @media(max-width:760px){
     .stats-in{grid-template-columns:1fr 1fr;gap:18px 14px}
     /* text above (eyebrow) and below (headline) — her face stays clear in the middle */
-    .hero-split{min-height:76vh;padding-top:20px;padding-bottom:28px}
-    .hero-content h1{font-size:28px!important;margin:0 0 14px!important}
-    .hero-photo{background-position:50% 88%;background-size:auto 116%;background-repeat:no-repeat;animation-name:heroKenM}
-    .hero-overlay{background:linear-gradient(180deg,rgba(20,33,25,.72) 0%,rgba(20,33,25,.34) 16%,rgba(20,33,25,.04) 36%,rgba(20,33,25,.04) 54%,rgba(20,33,25,.5) 76%,rgba(20,33,25,.86) 100%)}
-    .hero-content h1,.hero-content p.lede{text-shadow:0 2px 16px rgba(10,18,13,.75)}
+    /* mobile: show the WHOLE photo (both people) as a gently flowing band; text on the green above & below */
+    .hero-split{min-height:88vh;padding-top:14px;padding-bottom:20px}
+    .hero-content h1{font-size:26px!important;margin:0 0 14px!important}
+    .hero-photo{background-size:100% auto;background-position:center 22%;background-repeat:no-repeat;transform:none!important;animation:heroBandM 15s ease-in-out infinite alternate!important}
+    .hero-overlay{background:transparent}
+    .hero-content h1,.hero-content p.lede{text-shadow:0 2px 14px rgba(10,18,13,.5)}
   }
   @media(max-width:420px){.stats-in{grid-template-columns:1fr}}
   /* Section backgrounds — alternate cream / warm-white / blush */
