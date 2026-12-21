@@ -552,6 +552,12 @@
     <div class="mhead"><h3>Book Your Appointment</h3><button class="mclose" onclick="closeBook()">&times;</button></div>
     <div class="mbody">
       <form id="bookForm" onsubmit="return submitBooking(event)">
+        <label style="display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dk);margin-bottom:5px">Appointment type</label>
+        <div class="seg" id="apptSeg">
+          <button type="button" class="on" id="segConsult" onclick="setAppt('consult')">Initial Consultation · $<span id="pConsult">220</span></button>
+          <button type="button" id="segFollow" onclick="setAppt('followup')">Follow-Up · $<span id="pFollow">175</span></button>
+        </div>
+        <input type="hidden" name="apptType" id="apptType" value="consult">
         <div class="field"><label>Full name</label><input name="name" required placeholder="Your name"></div>
         <div class="field"><label>Email</label><input name="email" type="email" required placeholder="you@email.com"></div>
         <div class="field"><label>Phone</label><input name="phone" required placeholder="(000) 000-0000"></div>
@@ -597,7 +603,10 @@
     phone:'(346) 253-3485',
     email:'info@oasisbhcare.com',
     ptLink:'https://www.psychologytoday.com/profile/1760882',
-    paymentLink:'',            /* paste a Stripe/Square Payment Link to receive card payments */
+    paymentLink:'',            /* Initial Consultation ($220) Stripe/Square payment link */
+    followupLink:'',           /* Follow-Up ($175) Stripe/Square payment link */
+    consultPrice:'220',        /* shown on the Initial Consultation checkout option */
+    followupPrice:'175',       /* shown on the Follow-Up checkout option */
     bookingEndpoint:'',        /* FormSubmit/Web3Forms endpoint to receive booking emails */
     bio:'Evidence-based online psychiatry and medication management with a warm, nonjudgmental space for anxiety, depression, ADHD, trauma, and mood disorders. Serving Texas, with telehealth across Washington, New York and New Mexico.',
     insurers:[]
@@ -655,6 +664,8 @@
     document.getElementById('footEmail').href='mailto:'+CFG.email;
     document.getElementById('callBtn').textContent='Call '+CFG.phone;
     document.getElementById('footPhone').textContent='📞 '+CFG.phone;
+    var _pc=document.getElementById('pConsult');if(_pc)_pc.textContent=CFG.consultPrice||'220';
+    var _pf=document.getElementById('pFollow');if(_pf)_pf.textContent=CFG.followupPrice||'175';
   }
   function callNow(){window.location.href='tel:'+CFG.phone.replace(/[^0-9+]/g,'');}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -759,6 +770,11 @@
   function openBook(){insuranceOptions();document.getElementById('bookOv').classList.add('show');document.getElementById('navLinks').classList.remove('open');}
   function showJournal(scroll){var b=document.getElementById('blog');if(!b)return;b.style.display='';document.getElementById('navLinks').classList.remove('open');if(scroll!==false)setTimeout(function(){b.scrollIntoView({behavior:'smooth'});},60);}
   function closeBook(){document.getElementById('bookOv').classList.remove('show');}
+  function setAppt(t){
+    document.getElementById('apptType').value=t;
+    document.getElementById('segConsult').classList.toggle('on',t==='consult');
+    document.getElementById('segFollow').classList.toggle('on',t==='followup');
+  }
   function setPay(m){
     document.getElementById('payMethod').value=m;
     document.getElementById('segCard').classList.toggle('on',m==='card');
@@ -771,15 +787,20 @@
     e.preventDefault();
     var f=e.target, data={};
     new FormData(f).forEach(function(v,k){data[k]=v;});
+    /* label + price + the correct checkout link for the chosen appointment type */
+    var isFollow=(data.apptType==='followup');
+    data.apptTypeLabel=isFollow?'Follow-Up':'Initial Consultation';
+    data.price='$'+(isFollow?(CFG.followupPrice||'175'):(CFG.consultPrice||'220'));
+    var payLink=isFollow?(CFG.followupLink||CFG.paymentLink):CFG.paymentLink;
     var done=function(){
       closeBook();
       if(data.payMethod==='card'){
-        if(CFG.paymentLink){ toast('Opening secure payment…'); setTimeout(function(){window.open(CFG.paymentLink,'_blank','noopener');},600); }
+        if(payLink){ toast('Opening secure payment…'); setTimeout(function(){window.open(payLink,'_blank','noopener');},600); }
         else { toast('Request received — we’ll email your secure payment link'); }
       } else {
         toast('Request received — we’ll verify your benefits and confirm');
       }
-      f.reset();setPay('card');
+      f.reset();setPay('card');setAppt('consult');
     };
     // Record the booking everywhere: Supabase (shared — shows in admin on every
     // device) + localStorage fallback. Then email it if an endpoint is set.
@@ -808,7 +829,7 @@
   if(window.OasisSync){OasisSync.getConfig().then(function(remote){
     if(remote&&typeof remote==='object'){CFG=Object.assign(CFG,remote);try{localStorage.setItem('oasis_cfg',JSON.stringify(CFG));}catch(e){}applyCfg();}
   });}
-  (function(){if((location.hash||'')==='#book'){openBook();}})();
+  (function(){var h=location.hash||'';if(h==='#book'){openBook();setAppt('consult');}else if(h==='#book-followup'){openBook();setAppt('followup');}})();
   // close modals on overlay click
   ['bookOv','postOv'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});});
 </script>

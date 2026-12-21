@@ -125,9 +125,11 @@
       </div>
       <div class="pcard">
         <h2>Payments &amp; booking</h2>
-        <div class="sub">Paste your Stripe or Square <b>Payment Link</b> to take card payments at booking, and a form endpoint to receive booking emails.</div>
-        <div class="field"><label>Card payment link (Stripe / Square)</label><input id="f_paymentLink" placeholder="https://buy.stripe.com/...  or  https://square.link/...">
-          <div class="hint">When set, &ldquo;Book &amp; Pay&rdquo; sends clients straight to this secure checkout.</div></div>
+        <div class="sub">Two separate checkouts by appointment type. Paste a Stripe or Square <b>Payment Link</b> for each (create one priced at $220 and another at $175), plus a form endpoint to receive booking emails.</div>
+        <div class="field"><label>Initial Consultation — payment link ($<input id="f_consultPrice" style="width:56px;display:inline-block;margin:0 2px" placeholder="220">)</label><input id="f_paymentLink" placeholder="https://buy.stripe.com/...  or  https://square.link/...">
+          <div class="hint">Used when a client books an <b>Initial Consultation</b>. Create this link priced at your consultation fee.</div></div>
+        <div class="field"><label>Follow-Up — payment link ($<input id="f_followupPrice" style="width:56px;display:inline-block;margin:0 2px" placeholder="175">)</label><input id="f_followupLink" placeholder="https://buy.stripe.com/...  or  https://square.link/...">
+          <div class="hint">Used when a client books a <b>Follow-Up</b>. Create a second link priced at $175. If left blank, follow-ups fall back to the consultation link.</div></div>
         <div class="field"><label>Booking email delivery (optional)</label><input id="f_bookingEndpoint" placeholder="Paste your Web3Forms access key (recommended)">
           <div class="hint"><b>Recommended:</b> get a free key at web3forms.com for info@oasisbhcare.com and paste it here — bookings then email you with no activation step. (You may also paste a full FormSubmit URL instead.) Leave blank to collect under the Bookings tab only.</div></div>
       </div>
@@ -200,7 +202,7 @@
 <script>
   /* ---- config (shared with public site via Supabase + localStorage cache) ---- */
   var DEFAULTS={providerName:'Lynda Chinyere Agbai, APRN, PMHNP-BC',shortName:'Lynda Agbai, PMHNP-BC',phone:'(346) 253-3485',
-    email:'info@oasisbhcare.com',ptLink:'https://www.psychologytoday.com/profile/1760882',paymentLink:'',bookingEndpoint:'',
+    email:'info@oasisbhcare.com',ptLink:'https://www.psychologytoday.com/profile/1760882',paymentLink:'',followupLink:'',consultPrice:'220',followupPrice:'175',bookingEndpoint:'',
     bio:'Evidence-based online psychiatry and medication management with a warm, nonjudgmental space for anxiety, depression, ADHD, trauma, and mood disorders. Serving clients across Texas.',
     insurers:[]};
   function getCfg(){var c=Object.assign({},DEFAULTS);try{c=Object.assign(c,JSON.parse(localStorage.getItem('oasis_cfg')||'{}'));}catch(e){}return c;}
@@ -223,11 +225,12 @@
 
   /* ---- update ---- */
   function loadAll(){var c=getCfg();
-    ['providerName','shortName','phone','email','ptLink','paymentLink','bookingEndpoint','bio'].forEach(function(k){var el=document.getElementById('f_'+k);if(el)el.value=c[k]||'';});
+    ['providerName','shortName','phone','email','ptLink','paymentLink','followupLink','consultPrice','followupPrice','bookingEndpoint','bio'].forEach(function(k){var el=document.getElementById('f_'+k);if(el)el.value=c[k]||'';});
     renderKit();renderFlyers();
   }
   function saveCfg(){var c=getCfg();
-    ['providerName','shortName','phone','email','ptLink','paymentLink','bookingEndpoint','bio'].forEach(function(k){c[k]=document.getElementById('f_'+k).value.trim();});
+    ['providerName','shortName','phone','email','ptLink','paymentLink','followupLink','consultPrice','followupPrice','bookingEndpoint','bio'].forEach(function(k){c[k]=document.getElementById('f_'+k).value.trim();});
+    c.consultPrice=c.consultPrice||'220';c.followupPrice=c.followupPrice||'175';
     c.insurers=[];
     localStorage.setItem('oasis_cfg',JSON.stringify(c));renderKit();renderFlyers();
     /* push to Supabase so the change is permanent and shows on every device */
