@@ -471,9 +471,15 @@
       <div class="panel">
         <h3>Private Pay &amp; Cards</h3>
         <p style="color:#d9e3dd;font-size:15px;margin-bottom:12px">Sliding scale available. Pay securely by card or HSA when you book your session.</p>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 16px;margin-bottom:14px">
-          <span style="font-size:14.5px;color:#eef3ee"><a href="follow-up-appointments.html" style="color:#fff;text-decoration:underline">Follow-up visit</a> &middot; self-pay</span>
-          <span style="font-family:var(--serif);font-size:26px;color:#e8c572;font-weight:700">$175</span>
+        <div style="display:grid;gap:9px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 16px">
+            <span style="font-size:14.5px;color:#eef3ee">Initial consultation &middot; self-pay</span>
+            <span style="font-family:var(--serif);font-size:26px;color:#e8c572;font-weight:700">$<span id="pConsultPanel">220</span></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:12px 16px">
+            <span style="font-size:14.5px;color:#eef3ee"><a href="follow-up-appointments.html" style="color:#fff;text-decoration:underline">Follow-up visit</a> &middot; self-pay</span>
+            <span style="font-family:var(--serif);font-size:26px;color:#e8c572;font-weight:700">$<span id="pFollowPanel">175</span></span>
+          </div>
         </div>
         <div class="cards-row"><span>Visa</span><span>Mastercard</span><span>Amex</span><span>Discover</span><span>HSA / FSA</span></div>
         <div style="margin-top:22px"><a href="#" class="btn gold" onclick="openBook();return false">Book &amp; Pay Now</a></div>
@@ -661,8 +667,9 @@
     document.getElementById('footEmail').href='mailto:'+CFG.email;
     document.getElementById('callBtn').textContent='Call '+CFG.phone;
     document.getElementById('footPhone').textContent='📞 '+CFG.phone;
-    var _pc=document.getElementById('pConsult');if(_pc)_pc.textContent=CFG.consultPrice||'220';
-    var _pf=document.getElementById('pFollow');if(_pf)_pf.textContent=CFG.followupPrice||'175';
+    var cp=CFG.consultPrice||'220', fp=CFG.followupPrice||'175';
+    ['pConsult','pConsultPanel'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=cp;});
+    ['pFollow','pFollowPanel'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=fp;});
   }
   function callNow(){window.location.href='tel:'+CFG.phone.replace(/[^0-9+]/g,'');}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
