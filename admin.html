@@ -50,9 +50,9 @@
   .flyer-wrap{display:flex;flex-direction:column;gap:8px}
   .flyer-actions{display:flex;gap:6px}
   .flyer{width:100%;aspect-ratio:4/5;border-radius:6px;overflow:hidden;position:relative;color:#fff;box-shadow:0 10px 26px rgba(21,67,61,.14)}
-  .flyer .inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:26px 22px;text-align:center;z-index:2}
+  .flyer .inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:26px 22px;text-align:center;z-index:2;text-shadow:0 1px 10px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.4)}
   .flyer .fbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-  .flyer .fshade{position:absolute;inset:0;z-index:1}
+  .flyer .fshade{position:absolute;inset:0;z-index:1;background:linear-gradient(170deg,rgba(18,38,28,.26) 0%,rgba(16,34,24,.20) 42%,rgba(13,28,20,.60) 100%)}
   .flyer .fscript{font-family:var(--script);font-size:26px;color:var(--gold)}
   .flyer .fbrand{font-size:9px;letter-spacing:.38em;text-transform:uppercase;color:rgba(255,255,255,.8)}
   .flyer .fmid{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -404,7 +404,7 @@
     document.getElementById('flyerGrid').innerHTML=F.map(function(f,i){
       return '<div class="flyer-wrap"><div class="flyer" id="fly'+i+'" style="background:#22402f">'+
         (f.img?'<img class="fbg" crossorigin="anonymous" src="'+esc(f.img)+'" alt="">':'')+
-        '<div class="fshade" style="background:'+f.bg+'"></div>'+
+        '<div class="fshade"></div>'+
         '<div class="inner">'+
         '<div><div class="fscript" id="flys'+i+'">'+esc(f.script)+'</div><div class="fbrand">Oasis Behavioral Health</div></div>'+
         '<div class="fmid"><div class="ficon">'+f.ic+'</div><h3 id="flyh'+i+'">'+esc(f.h)+'</h3><p id="flyp'+i+'">'+esc(f.p)+'</p><span class="fcta" id="flyc'+i+'">'+esc(f.cta)+'</span></div>'+
