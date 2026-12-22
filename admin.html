@@ -65,6 +65,9 @@
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--teal);color:#fff;padding:12px 20px;border-radius:3px;font-size:14px;opacity:0;transition:.3s;z-index:60;pointer-events:none}
   .toast.show{opacity:1}
   @media(max-width:620px){.row2{grid-template-columns:1fr}}
+  /* role-based access (view-only team accounts) */
+  body.role-viewer .admin-only{display:none!important}
+  .role-badge{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.18);padding:4px 11px;border-radius:20px;margin-left:10px;font-weight:600}
   .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:6px}
   .pcell{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
   .pcell .pv{width:100%;height:132px;object-fit:cover;display:block;background:var(--sage)}
@@ -93,7 +96,7 @@
 <!-- APP -->
 <div id="app" style="display:none">
   <div class="top">
-    <span style="display:flex;align-items:center;gap:10px"><img src="assets/oasis-logo-nav.png" alt="Oasis Behavioral Health" style="height:46px;width:auto;background:#fff;border-radius:8px;padding:3px;display:block"><span class="b1">Admin</span></span>
+    <span style="display:flex;align-items:center;gap:10px"><img src="assets/oasis-logo-nav.png" alt="Oasis Behavioral Health" style="height:46px;width:auto;background:#fff;border-radius:8px;padding:3px;display:block"><span class="b1">Admin</span><span class="role-badge" id="roleLabel"></span></span>
     <div><a class="btn ghost sm" href="index.html" target="_blank">View site ↗</a> <button class="btn ghost sm" onclick="logout()">Lock</button></div>
   </div>
   <div class="tabs">
@@ -143,7 +146,7 @@
         <h2>The Journal</h2>
         <div class="sub">Edit, add, or remove blog posts, then click <b>Save journal</b> to publish — live on every device. <b>Body</b> accepts simple HTML like &lt;p&gt;…&lt;/p&gt; and &lt;h4&gt;…&lt;/h4&gt;.</div>
         <div id="postList"></div>
-        <div style="margin-top:6px"><button class="btn ghost" onclick="addPost()">+ Add post</button> <button class="btn gold" onclick="savePosts()">Save journal</button> <button class="btn ghost" onclick="resetPosts()">Reset to defaults</button></div>
+        <div class="admin-only" style="margin-top:6px"><button class="btn ghost" onclick="addPost()">+ Add post</button> <button class="btn gold" onclick="savePosts()">Save journal</button> <button class="btn ghost" onclick="resetPosts()">Reset to defaults</button></div>
       </div>
     </div>
 
@@ -185,12 +188,23 @@
 
     <!-- SETTINGS -->
     <div class="panel" id="p-settings">
-      <div class="pcard">
+      <div class="pcard admin-only">
         <h2>Change passcode</h2>
-        <div class="sub">Protects this admin console on this device.</div>
+        <div class="sub">The main administrator passcode (full access) on this device.</div>
         <div class="field"><label>Current passcode</label><input id="curPass" type="password"></div>
         <div class="field"><label>New passcode</label><input id="newPass" type="password"></div>
         <button class="btn gold" onclick="changePass()">Update passcode</button>
+      </div>
+      <div class="pcard admin-only">
+        <h2>Team access</h2>
+        <div class="sub">Create a <b>view-only</b> sign-in for a team member. They can view and share the <b>Flyers</b> and <b>Journal</b>, but cannot edit, add, delete, or publish anything — and they never see Practice details, Payments, Photos, Bookings or Settings. Works on every device.</div>
+        <div class="row2">
+          <div class="field"><label>Name / label</label><input id="u_name" placeholder="e.g. Front desk"></div>
+          <div class="field"><label>Passcode for this person</label><input id="u_pass" placeholder="At least 4 characters"></div>
+        </div>
+        <button class="btn gold" onclick="addUser()">+ Add view-only user</button>
+        <div id="userList" style="margin-top:18px"></div>
+        <div class="hint" style="margin-top:12px">They sign in at the same admin link with their own passcode. Share their passcode with them privately.</div>
       </div>
     </div>
 
@@ -208,20 +222,63 @@
   function getCfg(){var c=Object.assign({},DEFAULTS);try{c=Object.assign(c,JSON.parse(localStorage.getItem('oasis_cfg')||'{}'));}catch(e){}return c;}
   function passHash(){return localStorage.getItem('oasis_pass')||'oasis2026';}
 
-  /* ---- login ---- */
-  function login(){var v=document.getElementById('pass').value;if(v===passHash()){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';loadAll();
-    /* pull the live shared content so the admin shows what every visitor sees */
+  /* ---- login + roles ---- */
+  var ROLE='admin', CURRENT_USER='Administrator';
+  function isViewer(){return ROLE==='viewer';}
+  function getUsers(){try{return JSON.parse(localStorage.getItem('oasis_users')||'[]')||[];}catch(e){return [];}}
+  function applyRole(){
+    var viewer=isViewer();
+    document.body.classList.toggle('role-viewer',viewer);
+    var allow={flyers:1,journal:1};
+    document.querySelectorAll('.tabs button').forEach(function(b){b.style.display=(!viewer||allow[b.dataset.t])?'':'none';});
+    var rl=document.getElementById('roleLabel');if(rl)rl.textContent=viewer?(CURRENT_USER+' · View-only'):'Administrator';
+    if(viewer)tab('journal');
+  }
+  function enterApp(){
+    document.getElementById('gate').style.display='none';
+    document.getElementById('app').style.display='block';
+    applyRole();loadAll();renderPosts();renderFlyers();
+    /* pull the live shared content so the console shows what every visitor sees */
     if(window.OasisSync){
-      OasisSync.getConfig().then(function(remote){if(remote&&typeof remote==='object'){var c=Object.assign(getCfg(),remote);try{localStorage.setItem('oasis_cfg',JSON.stringify(c));}catch(e){}loadAll();}});
+      OasisSync.getConfig().then(function(remote){if(remote&&typeof remote==='object'){var c=Object.assign(getCfg(),remote);try{localStorage.setItem('oasis_cfg',JSON.stringify(c));}catch(e){}loadAll();renderFlyers();}});
       OasisSync.get('posts').then(function(p){if(p&&p.length){try{localStorage.setItem('oasis_posts',JSON.stringify(p));}catch(e){}renderPosts();}});
       OasisSync.get('flyers').then(function(f){if(f){try{localStorage.setItem('oasis_flyers',JSON.stringify(f));}catch(e){}renderFlyers();}});
+      OasisSync.get('adminUsers').then(function(u){try{localStorage.setItem('oasis_users',JSON.stringify(u||[]));}catch(e){}if(!isViewer())renderUsers();});
     }
-  }else{toast('Incorrect passcode');}}
+  }
+  function login(){
+    var v=document.getElementById('pass').value;
+    if(v && v===passHash()){ROLE='admin';CURRENT_USER='Administrator';enterApp();return;}
+    var tryMatch=function(list){list=Array.isArray(list)?list:[];for(var i=0;i<list.length;i++){var x=list[i];if(x&&x.pass&&x.pass===v){ROLE=x.role||'viewer';CURRENT_USER=x.name||'Team member';enterApp();return true;}}return false;};
+    if(tryMatch(getUsers()))return;
+    if(window.OasisSync){OasisSync.get('adminUsers').then(function(list){try{localStorage.setItem('oasis_users',JSON.stringify(list||[]));}catch(e){}if(!tryMatch(list))toast('Incorrect passcode');});}
+    else toast('Incorrect passcode');
+  }
+  /* ---- team access (view-only users) ---- */
+  function renderUsers(){var box=document.getElementById('userList');if(!box)return;var u=getUsers();
+    box.innerHTML=u.length?('<table><thead><tr><th>Name</th><th>Passcode</th><th>Access</th><th></th></tr></thead><tbody>'+
+      u.map(function(x,i){return '<tr><td>'+esc(x.name||'')+'</td><td>'+esc(x.pass||'')+'</td><td>View &amp; share only</td><td><button class="btn ghost sm" onclick="delUser('+i+')">Remove</button></td></tr>';}).join('')+
+      '</tbody></table>'):'<p class="sub" style="margin:0">No team members yet.</p>';
+  }
+  function addUser(){
+    var n=(document.getElementById('u_name').value||'').trim();
+    var p=(document.getElementById('u_pass').value||'').trim();
+    if(!n){toast('Enter a name');return;}
+    if(p.length<4){toast('Passcode needs at least 4 characters');return;}
+    if(p===passHash()){toast('Pick a passcode different from the admin one');return;}
+    var u=getUsers();if(u.some(function(x){return x.pass===p;})){toast('That passcode is already in use');return;}
+    u.push({name:n,pass:p,role:'viewer'});localStorage.setItem('oasis_users',JSON.stringify(u));
+    document.getElementById('u_name').value='';document.getElementById('u_pass').value='';renderUsers();
+    if(window.OasisSync){toast('Saving team access…');OasisSync.set('adminUsers',u).then(function(ok){toast(ok?'View-only user added — works on every device':'Saved on this device (sync failed)');});}
+    else{toast('User added');}
+  }
+  function delUser(i){var u=getUsers();if(i<0||i>=u.length)return;u.splice(i,1);localStorage.setItem('oasis_users',JSON.stringify(u));renderUsers();
+    if(window.OasisSync)OasisSync.set('adminUsers',u);toast('User removed');}
   function logout(){document.getElementById('app').style.display='none';document.getElementById('gate').style.display='flex';document.getElementById('pass').value='';}
   function changePass(){if(document.getElementById('curPass').value!==passHash()){toast('Current passcode is wrong');return;}var n=document.getElementById('newPass').value.trim();if(n.length<4){toast('Use at least 4 characters');return;}localStorage.setItem('oasis_pass',n);document.getElementById('curPass').value='';document.getElementById('newPass').value='';toast('Passcode updated');}
 
   /* ---- tabs ---- */
-  function tab(t){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t);});if(t==='bookings')renderBookings();if(t==='journal')renderPosts();if(t==='photos')renderPhotos();}
+  function tab(t){document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);});document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('on',p.id==='p-'+t);});if(t==='bookings')renderBookings();if(t==='journal')renderPosts();if(t==='flyers')renderFlyers();if(t==='photos')renderPhotos();if(t==='settings'&&!isViewer())renderUsers();}
 
   /* ---- update ---- */
   function loadAll(){var c=getCfg();
@@ -318,7 +375,7 @@
     {bg:'linear-gradient(160deg,#315a42,#1f3c2c)',ic:'👩🏽‍⚕️',script:'meet your provider',h:'Lynda Agbai, PMHNP-BC',p:'Board-certified Psychiatric Mental Health Nurse Practitioner (APRN, PMHNP-BC).',cta:'View Profile'}
   ];
   function getFlyers(){var base=FLYERS.map(function(f){return Object.assign({},f);});try{var s=JSON.parse(localStorage.getItem('oasis_flyers')||'null');if(s)s.forEach(function(o,i){if(o&&base[i])Object.assign(base[i],o);});}catch(e){}return base;}
-  function renderFlyers(){var c=getCfg();var F=getFlyers();
+  function renderFlyers(){var c=getCfg();var F=getFlyers();var ev=isViewer();
     document.getElementById('flyerGrid').innerHTML=F.map(function(f,i){
       return '<div class="flyer-wrap"><div class="flyer" id="fly'+i+'" style="background:'+f.bg+'"><div class="inner">'+
         '<div><div class="fscript" id="flys'+i+'">'+esc(f.script)+'</div><div class="fbrand">Oasis Behavioral Health</div></div>'+
@@ -327,13 +384,13 @@
         '</div></div>'+
         '<div class="flyer-actions"><button class="btn gold sm" onclick="dlFlyer('+i+')">⬇ Download</button>'+
         '<button class="btn ghost sm" onclick="shareFlyer('+i+')">Share</button>'+
-        '<button class="btn ghost sm" onclick="toggleEdit('+i+')">✎ Edit</button></div>'+
-        '<div id="flyed'+i+'" style="display:none;margin-top:10px;background:var(--sage);border:1px solid var(--line);border-radius:6px;padding:12px">'+
+        (ev?'':'<button class="btn ghost sm" onclick="toggleEdit('+i+')">✎ Edit</button>')+'</div>'+
+        (ev?'':('<div id="flyed'+i+'" style="display:none;margin-top:10px;background:var(--sage);border:1px solid var(--line);border-radius:6px;padding:12px">'+
           '<div class="field"><label>Eyebrow</label><input value="'+esc(f.script)+'" oninput="flyerEdit('+i+',\'script\',this.value)"></div>'+
           '<div class="field"><label>Headline</label><input value="'+esc(f.h)+'" oninput="flyerEdit('+i+',\'h\',this.value)"></div>'+
           '<div class="field"><label>Text</label><textarea rows="2" oninput="flyerEdit('+i+',\'p\',this.value)">'+esc(f.p)+'</textarea></div>'+
           '<div class="field" style="margin:0"><label>Button</label><input value="'+esc(f.cta)+'" oninput="flyerEdit('+i+',\'cta\',this.value)"></div>'+
-        '</div></div>';
+        '</div>'))+'</div>';
     }).join('');
   }
   function toggleEdit(i){var e=document.getElementById('flyed'+i);e.style.display=(e.style.display==='none')?'block':'none';}
@@ -378,7 +435,25 @@
     {cat:'Crisis',ic:'🆘',img:uns('photo-1518241353330-0f7941c2d9b5'),t:'When to Seek Help Now: Recognizing a Crisis',ex:'How to know when a hard moment needs urgent support — and exactly where to turn.',body:'<p>Some moments cannot wait for an appointment. Knowing the signs — and the numbers — can save a life.</p><h4>Reach out urgently if</h4><p>You or someone you love is thinking about suicide, feels unsafe, or cannot stay safe alone.</p><h4>Where to turn right now</h4><p>In the U.S., call or text <b>988</b> (Suicide &amp; Crisis Lifeline), any time, free and confidential. If there is immediate danger, call <b>911</b> or go to the nearest emergency room.</p><h4>Then keep going</h4><p>A crisis line is the first step, not the whole plan. Ongoing care helps make sure the hardest moments do not return alone.</p>'}
   ];
   function getPosts(){try{var s=JSON.parse(localStorage.getItem('oasis_posts')||'null');if(s&&s.length)return s;}catch(e){}return DEFAULT_POSTS.map(function(p){return Object.assign({},p);});}
-  function renderPosts(){var P=getPosts();document.getElementById('postList').innerHTML=P.map(function(p,i){
+  function shareJournal(i){var P=getPosts();var p=P[i]||{};var url='https://oasisbhcare.com/journal.html#post-'+i;var title='Oasis Behavioral Health — '+(p.t||'The Oasis Journal');
+    if(navigator.share){navigator.share({title:title,text:p.ex||title,url:url}).catch(function(){});}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url);toast('Link copied — share it anywhere');}
+    else{toast(url);}}
+  function renderPosts(){var P=getPosts();
+    if(isViewer()){
+      document.getElementById('postList').innerHTML=P.map(function(p,i){
+        return '<div class="pcard" style="display:flex;gap:14px;align-items:flex-start;margin-bottom:14px">'+
+          (p.img?'<img src="'+esc(p.img)+'" alt="" style="width:118px;height:78px;object-fit:cover;border-radius:8px;flex:none">':'')+
+          '<div style="flex:1"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-dk)">'+esc(p.cat)+'</div>'+
+          '<div style="font-family:var(--serif);font-size:19px;color:var(--teal);margin:2px 0 5px">'+esc(p.ic)+' '+esc(p.t)+'</div>'+
+          '<div style="font-size:13.5px;color:var(--muted);margin-bottom:9px">'+esc(p.ex)+'</div>'+
+          '<a class="btn ghost sm" href="journal.html#post-'+i+'" target="_blank" style="margin-right:6px">Open ↗</a>'+
+          '<button class="btn gold sm" onclick="shareJournal('+i+')">Share</button>'+
+          '</div></div>';
+      }).join('');
+      return;
+    }
+    document.getElementById('postList').innerHTML=P.map(function(p,i){
     return '<div class="pcard" style="background:var(--sage)"><div class="row2"><div class="field"><label>Category</label><input id="pt_cat'+i+'" value="'+esc(p.cat)+'"></div><div class="field"><label>Icon (emoji)</label><input id="pt_ic'+i+'" value="'+esc(p.ic)+'"></div></div>'+
       '<div class="field"><label>Title</label><input id="pt_t'+i+'" value="'+esc(p.t)+'"></div>'+
       '<div class="field"><label>Card photo URL (leave blank for a plain header)</label>'+(p.img?'<img src="'+esc(p.img)+'" alt="" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px">':'')+'<input id="pt_img'+i+'" value="'+esc(p.img||'')+'" placeholder="https://…  — or upload under the Photos tab and paste the link"></div>'+
