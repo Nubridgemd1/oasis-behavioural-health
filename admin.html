@@ -50,7 +50,9 @@
   .flyer-wrap{display:flex;flex-direction:column;gap:8px}
   .flyer-actions{display:flex;gap:6px}
   .flyer{width:100%;aspect-ratio:4/5;border-radius:6px;overflow:hidden;position:relative;color:#fff;box-shadow:0 10px 26px rgba(21,67,61,.14)}
-  .flyer .inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:26px 22px;text-align:center}
+  .flyer .inner{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:26px 22px;text-align:center;z-index:2}
+  .flyer .fbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+  .flyer .fshade{position:absolute;inset:0;z-index:1}
   .flyer .fscript{font-family:var(--script);font-size:26px;color:var(--gold)}
   .flyer .fbrand{font-size:9px;letter-spacing:.38em;text-transform:uppercase;color:rgba(255,255,255,.8)}
   .flyer .fmid{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -384,22 +386,26 @@
   function copyText(id){var el=document.getElementById(id);var t=el.innerText.replace(/^Copy/,'').trim();if(navigator.clipboard){navigator.clipboard.writeText(t);}toast('Copied');}
 
   /* ---- flyers ---- */
+  function unsP(id){return 'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w=900&h=1125&q=72';}
   var FLYERS=[
-    {bg:'linear-gradient(160deg,#2c4c3b,#1b3327)',ic:'🌿',script:'a calm place to heal',h:'Now Accepting New Clients',p:'Compassionate online psychiatry for anxiety, depression, ADHD, trauma & mood.',cta:'Book Today'},
-    {bg:'linear-gradient(160deg,#3c6a4f,#2c4c3b)',ic:'💻',script:'from anywhere in Texas',h:'Online Psychiatry, Statewide',p:'Meet from your phone or laptop — private, secure, and convenient.',cta:'Start Online'},
-    {bg:'linear-gradient(160deg,#274a38,#16301f)',ic:'🏥',script:'simple & covered',h:'Insurance & Benefits',p:'Tell us your plan when you book — we&rsquo;ll verify your benefits, no charge to check.',cta:'Verify Benefits'},
-    {bg:'linear-gradient(160deg,#315a42,#1f3c2c)',ic:'💊',script:'personalized care',h:'Medication Management',p:'Thoughtful, collaborative psychiatric care — never one-size-fits-all.',cta:'Learn More'},
-    {bg:'linear-gradient(160deg,#3c6a4f,#24402f)',ic:'🌊',script:'you deserve calm',h:'Anxiety & Depression Care',p:'Evidence-based treatment to help you feel like yourself again.',cta:'Reach Out'},
-    {bg:'linear-gradient(160deg,#2c4c3b,#3c6a4f)',ic:'⚡',script:'focus & clarity',h:'Adult & Teen ADHD',p:'Accurate evaluation and treatment for focus, follow-through & calm.',cta:'Book an Eval'},
-    {bg:'linear-gradient(160deg,#2c4c3b,#1b3327)',ic:'✨',script:'care in minutes',h:'Book in Just a Few Taps',p:'New-client appointments are quick and easy to schedule online.',cta:'Book Now'},
-    {bg:'linear-gradient(160deg,#355f46,#223e2e)',ic:'💛',script:'care for everyone',h:'Sliding Scale Available',p:'Private-pay options and HSA/FSA accepted. Care that fits your life.',cta:'Ask Us How'},
-    {bg:'linear-gradient(160deg,#274a38,#16301f)',ic:'🕊️',script:'mental health is health',h:'It’s Okay to Ask for Help',p:'Reaching out is strength. A warm, nonjudgmental space is waiting.',cta:'Start Today'},
-    {bg:'linear-gradient(160deg,#315a42,#1f3c2c)',ic:'👩🏽‍⚕️',script:'meet your provider',h:'Lynda Agbai, PMHNP-BC',p:'Board-certified Psychiatric Mental Health Nurse Practitioner (APRN, PMHNP-BC).',cta:'View Profile'}
+    {bg:'linear-gradient(160deg,rgba(44,76,59,.72),rgba(18,40,30,.86))',img:unsP('photo-1506126613408-eca07ce68773'),ic:'🌿',script:'a calm place to heal',h:'Now Accepting New Clients',p:'Compassionate online psychiatry for anxiety, depression, ADHD, trauma & mood.',cta:'Book Today'},
+    {bg:'linear-gradient(160deg,rgba(44,76,59,.70),rgba(18,40,30,.86))',img:unsP('photo-1507525428034-b723cf961d3e'),ic:'💻',script:'from anywhere in Texas',h:'Online Psychiatry, Statewide',p:'Meet from your phone or laptop — private, secure, and convenient.',cta:'Start Online'},
+    {bg:'linear-gradient(160deg,rgba(39,74,56,.72),rgba(18,40,30,.88))',img:unsP('photo-1518531933037-91b2f5f229cc'),ic:'🏥',script:'simple & covered',h:'Insurance & Benefits',p:'Tell us your plan when you book — we&rsquo;ll verify your benefits, no charge to check.',cta:'Verify Benefits'},
+    {bg:'linear-gradient(160deg,rgba(49,90,66,.70),rgba(20,40,30,.88))',img:unsP('photo-1515377905703-c4788e51af15'),ic:'💊',script:'personalized care',h:'Medication Management',p:'Thoughtful, collaborative psychiatric care — never one-size-fits-all.',cta:'Learn More'},
+    {bg:'linear-gradient(160deg,rgba(44,76,59,.68),rgba(20,40,30,.88))',img:unsP('photo-1500534623283-312aade485b7'),ic:'🌊',script:'you deserve calm',h:'Anxiety & Depression Care',p:'Evidence-based treatment to help you feel like yourself again.',cta:'Reach Out'},
+    {bg:'linear-gradient(160deg,rgba(44,76,59,.70),rgba(27,51,39,.88))',img:unsP('photo-1484589065579-248aad0d8b13'),ic:'⚡',script:'focus & clarity',h:'Adult & Teen ADHD',p:'Accurate evaluation and treatment for focus, follow-through & calm.',cta:'Book an Eval'},
+    {bg:'linear-gradient(160deg,rgba(44,76,59,.70),rgba(27,51,39,.88))',img:unsP('photo-1529333166437-7750a6dd5a70'),ic:'✨',script:'care in minutes',h:'Book in Just a Few Taps',p:'New-client appointments are quick and easy to schedule online.',cta:'Book Now'},
+    {bg:'linear-gradient(160deg,rgba(53,95,70,.68),rgba(34,62,46,.88))',img:unsP('photo-1518241353330-0f7941c2d9b5'),ic:'💛',script:'care for everyone',h:'Sliding Scale Available',p:'Private-pay options and HSA/FSA accepted. Care that fits your life.',cta:'Ask Us How'},
+    {bg:'linear-gradient(160deg,rgba(39,74,56,.70),rgba(22,48,31,.88))',img:unsP('photo-1491349174775-aaafddd81942'),ic:'🕊️',script:'mental health is health',h:'It’s Okay to Ask for Help',p:'Reaching out is strength. A warm, nonjudgmental space is waiting.',cta:'Start Today'},
+    {bg:'linear-gradient(160deg,rgba(49,90,66,.58),rgba(20,40,30,.84))',img:'assets/lynda-agbai-new.jpg',ic:'👩🏽‍⚕️',script:'meet your provider',h:'Lynda Agbai, PMHNP-BC',p:'Board-certified Psychiatric Mental Health Nurse Practitioner (APRN, PMHNP-BC).',cta:'View Profile'}
   ];
   function getFlyers(){var base=FLYERS.map(function(f){return Object.assign({},f);});try{var s=JSON.parse(localStorage.getItem('oasis_flyers')||'null');if(s)s.forEach(function(o,i){if(o&&base[i])Object.assign(base[i],o);});}catch(e){}return base;}
   function renderFlyers(){var c=getCfg();var F=getFlyers();var ev=isViewer();
     document.getElementById('flyerGrid').innerHTML=F.map(function(f,i){
-      return '<div class="flyer-wrap"><div class="flyer" id="fly'+i+'" style="background:'+f.bg+'"><div class="inner">'+
+      return '<div class="flyer-wrap"><div class="flyer" id="fly'+i+'" style="background:#22402f">'+
+        (f.img?'<img class="fbg" crossorigin="anonymous" src="'+esc(f.img)+'" alt="">':'')+
+        '<div class="fshade" style="background:'+f.bg+'"></div>'+
+        '<div class="inner">'+
         '<div><div class="fscript" id="flys'+i+'">'+esc(f.script)+'</div><div class="fbrand">Oasis Behavioral Health</div></div>'+
         '<div class="fmid"><div class="ficon">'+f.ic+'</div><h3 id="flyh'+i+'">'+esc(f.h)+'</h3><p id="flyp'+i+'">'+esc(f.p)+'</p><span class="fcta" id="flyc'+i+'">'+esc(f.cta)+'</span></div>'+
         '<div class="ffoot">'+esc(c.phone)+' &nbsp;·&nbsp; oasisbhcare.com</div>'+
@@ -408,6 +414,7 @@
         '<button class="btn ghost sm" onclick="shareFlyer('+i+')">Share</button>'+
         (ev?'':'<button class="btn ghost sm" onclick="toggleEdit('+i+')">✎ Edit</button>')+'</div>'+
         (ev?'':('<div id="flyed'+i+'" style="display:none;margin-top:10px;background:var(--sage);border:1px solid var(--line);border-radius:6px;padding:12px">'+
+          '<div class="field"><label>Background photo URL (leave blank for a plain color)</label><input value="'+esc(f.img||'')+'" oninput="flyerEdit('+i+',\'img\',this.value)"></div>'+
           '<div class="field"><label>Eyebrow</label><input value="'+esc(f.script)+'" oninput="flyerEdit('+i+',\'script\',this.value)"></div>'+
           '<div class="field"><label>Headline</label><input value="'+esc(f.h)+'" oninput="flyerEdit('+i+',\'h\',this.value)"></div>'+
           '<div class="field"><label>Text</label><textarea rows="2" oninput="flyerEdit('+i+',\'p\',this.value)">'+esc(f.p)+'</textarea></div>'+
@@ -418,6 +425,7 @@
   function toggleEdit(i){var e=document.getElementById('flyed'+i);e.style.display=(e.style.display==='none')?'block':'none';}
   var _flyT;
   function flyerEdit(i,field,val){var arr=[];try{arr=JSON.parse(localStorage.getItem('oasis_flyers')||'[]');}catch(e){}arr[i]=arr[i]||{};arr[i][field]=val;localStorage.setItem('oasis_flyers',JSON.stringify(arr));
+    if(field==='img'){var fl=document.getElementById('fly'+i);if(fl){var im=fl.querySelector('.fbg');if(val){if(!im){im=document.createElement('img');im.className='fbg';im.setAttribute('crossorigin','anonymous');fl.insertBefore(im,fl.firstChild);}im.src=val;}else if(im){im.parentNode.removeChild(im);}}}
     var map={script:'flys',h:'flyh',p:'flyp',cta:'flyc'};var el=document.getElementById(map[field]+i);if(el)el.textContent=val;
     if(window.OasisSync){clearTimeout(_flyT);_flyT=setTimeout(function(){OasisSync.set('flyers',arr).then(function(ok){toast(ok?'Flyers synced to every device':'Saved on this device');});},800);}}
   function resetFlyers(){if(confirm('Reset all flyers to the default text?')){localStorage.removeItem('oasis_flyers');if(window.OasisSync)OasisSync.set('flyers',[]);renderFlyers();toast('Flyers reset — live on every device');}}
@@ -481,7 +489,7 @@
       '<div class="field"><label>Card photo URL (leave blank for a plain header)</label>'+(p.img?'<img src="'+esc(p.img)+'" alt="" style="width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px">':'')+'<input id="pt_img'+i+'" value="'+esc(p.img||'')+'" placeholder="https://…  — or upload under the Photos tab and paste the link"></div>'+
       '<div class="field"><label>Excerpt (card summary)</label><textarea id="pt_ex'+i+'" rows="2">'+esc(p.ex)+'</textarea></div>'+
       '<div class="field"><label>Body (HTML)</label><textarea id="pt_body'+i+'" rows="5">'+esc(p.body)+'</textarea></div>'+
-      '<button class="btn ghost sm" onclick="delPost('+i+')">Delete post</button></div>';
+      '<button class="btn gold sm" onclick="shareJournal('+i+')">Share</button> <button class="btn ghost sm" onclick="delPost('+i+')">Delete post</button></div>';
   }).join('');}
   function collectPosts(){var P=getPosts(),out=[];for(var i=0;i<P.length;i++){var cat=document.getElementById('pt_cat'+i);if(!cat)continue;out.push({cat:cat.value.trim(),ic:document.getElementById('pt_ic'+i).value.trim(),img:(document.getElementById('pt_img'+i)||{value:''}).value.trim(),t:document.getElementById('pt_t'+i).value.trim(),ex:document.getElementById('pt_ex'+i).value.trim(),body:document.getElementById('pt_body'+i).value});}return out;}
   function addPost(){var P=collectPosts();P.push({cat:'New',ic:'📝',img:'',t:'New article title',ex:'A short summary of the article.',body:'<p>Write your article here. Use &lt;h4&gt; for subheadings and &lt;p&gt; for paragraphs.</p>'});localStorage.setItem('oasis_posts',JSON.stringify(P));renderPosts();toast('Post added');}
