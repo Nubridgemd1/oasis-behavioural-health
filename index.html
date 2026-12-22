@@ -235,6 +235,15 @@
   .panel h3{color:var(--teal)!important}
   .ins-list span{background:var(--sage)!important;border:1px solid var(--line)!important;color:var(--teal)!important}
   .cards-row span{color:var(--muted)!important;border:1px solid var(--line)!important}
+  /* Insurance logo wall */
+  .ins-cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dk);margin:2px 0 10px;font-weight:700}
+  .logo-wall{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .lw{background:#fff;border:1px solid var(--line);border-radius:12px;height:68px;display:flex;align-items:center;justify-content:center;padding:10px 14px;box-shadow:0 5px 16px rgba(20,66,95,.07)}
+  .lw svg{max-width:100%;max-height:42px;height:auto;width:auto;display:block}
+  .logo-wall.soon{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+  .logo-wall.soon .lw{height:60px;opacity:.92}
+  .ins-foot{color:var(--muted);font-size:13px;margin-top:14px}
+  @media(max-width:420px){.logo-wall,.logo-wall.soon{grid-template-columns:1fr}}
   /* Blog card header → blue→green */
   .post .ph{background:linear-gradient(135deg,var(--teal),var(--gold))!important;color:#fff}
   .chip{background:var(--sage);color:var(--teal);border-color:var(--line)}
@@ -465,13 +474,21 @@
       <div class="panel">
         <h3>Insurance &amp; Benefits</h3>
         <p style="color:#d9e3dd;font-size:15px;margin-bottom:16px">We&rsquo;re in-network with a growing list of major plans. Tell us your provider when you book and we&rsquo;ll verify your benefits before your first visit — no charge to check.</p>
-        <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 9px">Accepted &middot; In-Network</div>
-        <div class="ins-list">
-          <span>Aetna</span>
-          <span>Cigna / Evernorth</span>
-          <span>Optum &middot; UnitedHealthcare (UHC)</span>
+        <div class="ins-cap">Accepted &middot; In-Network</div>
+        <div class="logo-wall">
+          <div class="lw"><svg viewBox="0 0 150 44" role="img" aria-label="Aetna"><text x="3" y="33" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700" letter-spacing="-1.5" fill="#7d3f98">aetna</text></svg></div>
+          <div class="lw"><svg viewBox="0 0 170 44" role="img" aria-label="Cigna Evernorth"><text x="3" y="27" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" fill="#00594f">Cigna</text><text x="4" y="41" font-family="Arial,Helvetica,sans-serif" font-size="10" font-weight="700" letter-spacing="1.5" fill="#1aa196">EVERNORTH</text></svg></div>
+          <div class="lw"><svg viewBox="0 0 150 44" role="img" aria-label="Optum"><text x="3" y="32" font-family="Arial,Helvetica,sans-serif" font-size="31" font-weight="700" fill="#002677">Optum</text><circle cx="135" cy="13" r="6.5" fill="#ff612b"/></svg></div>
+          <div class="lw"><svg viewBox="0 0 210 44" role="img" aria-label="UnitedHealthcare"><circle cx="15" cy="22" r="11" fill="#002677"/><path d="M11 17v7a4 4 0 0 0 8 0v-7h-2.3v7a1.7 1.7 0 0 1-3.4 0v-7z" fill="#fff"/><text x="33" y="29" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#002677">UnitedHealthcare</text></svg></div>
         </div>
-        <p style="color:#cdd9d1;font-size:13.5px;margin-top:15px">Also being added — credentialing in progress: Blue Cross Blue Shield of Texas (BCBS&nbsp;TX), Humana, Molina &amp; Behavioral Health Systems.</p>
+        <div class="ins-cap" style="margin-top:20px">Also Being Added &middot; Credentialing in Progress</div>
+        <div class="logo-wall soon">
+          <div class="lw"><svg viewBox="0 0 180 44" role="img" aria-label="Blue Cross Blue Shield of Texas"><path d="M12 7h7v7h7v7h-7v7h-7v-7H5v-7h7z" fill="#0066b3"/><text x="34" y="20" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="800" fill="#0066b3">Blue Cross</text><text x="34" y="36" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="800" fill="#0066b3">Blue Shield TX</text></svg></div>
+          <div class="lw"><svg viewBox="0 0 150 44" role="img" aria-label="Humana"><text x="3" y="32" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" fill="#5c9e31">Humana</text></svg></div>
+          <div class="lw"><svg viewBox="0 0 160 44" role="img" aria-label="Molina Healthcare"><text x="3" y="25" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" fill="#008fc7">Molina</text><text x="4" y="39" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700" letter-spacing="2.5" fill="#5a6b73">HEALTHCARE</text></svg></div>
+          <div class="lw"><svg viewBox="0 0 180 44" role="img" aria-label="Behavioral Health Systems"><text x="3" y="20" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="800" fill="#2a7a6b">Behavioral Health</text><text x="3" y="37" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="800" fill="#2a7a6b">Systems</text></svg></div>
+        </div>
+        <p class="ins-foot">Don&rsquo;t see your plan? Tell us when you book — we&rsquo;ll check your out-of-network benefits too.</p>
       </div>
       <div class="panel">
         <h3>Private Pay &amp; Cards</h3>
