@@ -255,12 +255,18 @@
   function nativeShare(i){var data={title:'Oasis Behavioral Health',text:POSTS[i].t,url:postUrl(i)};if(navigator.share){navigator.share(data).catch(function(){});}else{navigator.clipboard&&navigator.clipboard.writeText(postUrl(i));toast('Link copied — share it anywhere');}}
   function copyLink(i){var u=postUrl(i);if(navigator.clipboard){navigator.clipboard.writeText(u);}toast('Link copied');}
   function emailShare(i){window.location.href='mailto:?subject='+encodeURIComponent('Thought you would like this: '+POSTS[i].t)+'&body='+encodeURIComponent(POSTS[i].ex+'\n\n'+postUrl(i));}
+  function igtkShare(net,i){var p=POSTS[i]||{},url=postUrl(i);
+    var cap=(p.t||'')+'\n\n'+(p.ex||'')+'\n\nRead the full article 👉 '+url+'\n\n#mentalhealth #therapy #selfcare #mentalwellness';
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(cap).catch(function(){});}
+    if(navigator.share){navigator.share({title:'Oasis Behavioral Health — '+(p.t||''),text:(p.ex||p.t||''),url:url}).catch(function(){});toast('Caption copied — share to '+(net==='ig'?'Instagram':'TikTok'));return;}
+    toast('Caption copied — paste it in the app');
+    window.open(net==='ig'?'https://www.instagram.com/':'https://www.tiktok.com/','_blank','noopener');}
   function openPost(i){
     document.getElementById('postTitle').textContent=POSTS[i].t;
     var lead=POSTS[i].img?('<img class="lead-img" alt="'+POSTS[i].t+'" src="'+POSTS[i].img+'">'):'';
     document.getElementById('postBody').innerHTML=lead+POSTS[i].body+
       '<div class="share-row"><span style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dk);align-self:center;font-weight:700">Share:</span>'+
-      '<button onclick="shareTo(\'fb\','+i+')">f Facebook</button><button onclick="shareTo(\'x\','+i+')">𝕏 Post</button><button onclick="shareTo(\'li\','+i+')">in LinkedIn</button><button onclick="shareTo(\'wa\','+i+')">✆ WhatsApp</button><button onclick="copyLink('+i+')">🔗 Copy link</button><button onclick="emailShare('+i+')">✉ Email</button></div>';
+      '<button onclick="igtkShare(\'ig\','+i+')">📸 Instagram</button><button onclick="igtkShare(\'tk\','+i+')">🎵 TikTok</button><button onclick="shareTo(\'fb\','+i+')">f Facebook</button><button onclick="shareTo(\'x\','+i+')">𝕏 Post</button><button onclick="shareTo(\'li\','+i+')">in LinkedIn</button><button onclick="shareTo(\'wa\','+i+')">✆ WhatsApp</button><button onclick="copyLink('+i+')">🔗 Copy link</button><button onclick="emailShare('+i+')">✉ Email</button></div>';
     document.getElementById('postOv').classList.add('show');
   }
   function renderBlog(){

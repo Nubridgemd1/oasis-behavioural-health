@@ -793,6 +793,8 @@
     document.getElementById('postTitle').textContent=POSTS[i].t;
     document.getElementById('postBody').innerHTML=POSTS[i].body+
       '<div class="share-row"><span style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dk);align-self:center">Share:</span>'+
+      '<button onclick="igtkShare(\'ig\','+i+')">📸 Instagram</button>'+
+      '<button onclick="igtkShare(\'tk\','+i+')">🎵 TikTok</button>'+
       '<button onclick="shareTo(\'fb\','+i+')">f Facebook</button>'+
       '<button onclick="shareTo(\'x\','+i+')">𝕏 Post</button>'+
       '<button onclick="shareTo(\'li\','+i+')">in LinkedIn</button>'+
@@ -803,6 +805,12 @@
   }
   function copyLink(i){var u=postUrl(i);if(navigator.clipboard){navigator.clipboard.writeText(u);}toast('Link copied');}
   function emailShare(i){window.location.href='mailto:?subject='+encodeURIComponent('Thought you’d like this: '+POSTS[i].t)+'&body='+encodeURIComponent(POSTS[i].ex+'\n\n'+postUrl(i));}
+  function igtkShare(net,i){var p=POSTS[i]||{},url=postUrl(i);
+    var cap=(p.t||'')+'\n\n'+(p.ex||'')+'\n\nRead the full article 👉 '+url+'\n\n#mentalhealth #therapy #selfcare #mentalwellness';
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(cap).catch(function(){});}
+    if(navigator.share){navigator.share({title:'Oasis Behavioral Health',text:(p.ex||p.t||''),url:url}).catch(function(){});toast('Caption copied — share to '+(net==='ig'?'Instagram':'TikTok'));return;}
+    toast('Caption copied — paste it in the app');
+    window.open(net==='ig'?'https://www.instagram.com/':'https://www.tiktok.com/','_blank','noopener');}
 
   /* ---------- Booking ---------- */
   function openBook(){insuranceOptions();document.getElementById('bookOv').classList.add('show');document.getElementById('navLinks').classList.remove('open');}
